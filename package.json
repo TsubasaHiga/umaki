@@ -202,7 +202,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@biomejs/biome": "2.6.7",
+    "@biomejs/biome": "2.6.9",
     "@types/md5": "^2.3.6",
     "@types/node": "^24.19.2",
     "@types/ua-parser-js": "^0.7.39",
