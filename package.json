@@ -165,6 +165,18 @@
         "types": "./dist/libs/wait/index.d.cts",
         "default": "./dist/libs/wait/index.cjs"
       }
+    },
+    "./config/_internal": null,
+    "./transform/_split-graphemes": null,
+    "./*": {
+      "import": {
+        "types": "./dist/libs/*.d.mts",
+        "default": "./dist/libs/*.es.js"
+      },
+      "require": {
+        "types": "./dist/libs/*.d.cts",
+        "default": "./dist/libs/*.cjs"
+      }
     }
   },
   "scripts": {
@@ -178,7 +190,7 @@
     "lint": "biome check",
     "lint:fix": "biome check --write",
     "format": "biome format --write",
-    "check:types": "attw --pack . --profile node16"
+    "check:types": "attw --pack . --profile node16 --include-entrypoints ./remove/remove-all-html-tags"
   },
   "dependencies": {
     "dayjs": "^1.11.23",
@@ -190,7 +202,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@biomejs/biome": "2.6.2",
+    "@biomejs/biome": "2.6.7",
     "@types/md5": "^2.3.6",
     "@types/node": "^24.19.2",
     "@types/ua-parser-js": "^0.7.39",
