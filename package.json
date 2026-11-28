@@ -165,6 +165,18 @@
         "types": "./dist/libs/wait/index.d.cts",
         "default": "./dist/libs/wait/index.cjs"
       }
+    },
+    "./config/_internal": null,
+    "./transform/_split-graphemes": null,
+    "./*": {
+      "import": {
+        "types": "./dist/libs/*.d.mts",
+        "default": "./dist/libs/*.es.js"
+      },
+      "require": {
+        "types": "./dist/libs/*.d.cts",
+        "default": "./dist/libs/*.cjs"
+      }
     }
   },
   "scripts": {
@@ -178,7 +190,7 @@
     "lint": "biome check",
     "lint:fix": "biome check --write",
     "format": "biome format --write",
-    "check:types": "attw --pack . --profile node16"
+    "check:types": "attw --pack . --profile node16 --include-entrypoints ./remove/remove-all-html-tags"
   },
   "dependencies": {
     "dayjs": "^1.11.23",

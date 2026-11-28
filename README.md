@@ -42,6 +42,12 @@ Category subpaths are also available to keep bundles small:
 import { debounce } from "umaki/eventControl";
 ```
 
+For the smallest bundles, import a single function from its own subpath (`umaki/<category>/<file-name>`):
+
+```ts
+import { removeAllHtmlTags } from "umaki/remove/remove-all-html-tags";
+```
+
 CommonJS (`require("umaki")`) is supported as well. Some dependencies are ESM-only, so loading umaki with `require` from Node.js needs a version that supports `require(esm)`.
 
 umaki requires Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`. Node.js 20 users should stay on umaki 0.13.x.
@@ -1487,6 +1493,22 @@ import { getUaData, sanitizeHtml } from "umaki";
 | `umaki/to` | Type conversions |
 | `umaki/transform` | DOM transformations |
 | `umaki/wait` | Async utilities (sleep, media loading) |
+
+#### Per-function Subpath Exports
+
+A category subpath loads every function in that category, so it also loads their dependencies. For example, `removeAllHtmlTags` from `umaki/remove` also brings in `store2`, which only `removeLocalStorage` uses. Some bundlers cannot drop such CommonJS dependencies even with `"sideEffects": false`.
+
+To load only one function and its own dependencies, import it from `umaki/<category>/<file-name>`. The file name is the kebab-case name of the function's source file in [`src/libs/<category>/`](src/libs).
+
+```ts
+import { removeAllHtmlTags } from "umaki/remove/remove-all-html-tags";
+import { getGcd } from "umaki/get/get-gcd";
+```
+
+Types resolve with `moduleResolution` set to `bundler`, `node16`, or `nodenext`.
+
+> [!TIP]
+> Use per-function subpaths throughout your project. A single import from the root (`umaki`) or a category subpath anywhere in the bundle still loads every function behind that entry point, along with their dependencies.
 
 ### Astro or Vite
 

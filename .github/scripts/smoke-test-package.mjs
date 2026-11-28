@@ -15,9 +15,29 @@ const rootDir = path.resolve(
 const packageJson = JSON.parse(
   fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')
 )
-const specifiers = Object.keys(packageJson.exports).map((key) =>
+const toSpecifier = (key) =>
   key === '.' ? packageJson.name : `${packageJson.name}/${key.slice(2)}`
-)
+const exportEntries = Object.entries(packageJson.exports)
+const blockedSpecifiers = exportEntries
+  .filter(([, target]) => target === null)
+  .map(([key]) => toSpecifier(key))
+// The "./*" pattern is checked against every per-function file in dist/libs
+const libsDir = path.join(rootDir, 'dist/libs')
+const perFunctionSpecifiers = fs
+  .readdirSync(libsDir, { recursive: true, encoding: 'utf8' })
+  .map((file) => file.split(path.sep).join('/'))
+  .filter((file) => /^[^/]+\/[^/]+\.es\.js$/.test(file))
+  .map((file) => `${packageJson.name}/${file.replace(/\.es\.js$/, '')}`)
+  .filter(
+    (specifier) =>
+      !specifier.endsWith('/index') && !blockedSpecifiers.includes(specifier)
+  )
+const specifiers = [
+  ...exportEntries
+    .filter(([key, target]) => target !== null && !key.includes('*'))
+    .map(([key]) => toSpecifier(key)),
+  ...perFunctionSpecifiers
+]
 
 // [label, code that throws if the result is wrong]; `m` is the root module
 const CALL_CHECKS = [
@@ -60,7 +80,7 @@ try {
   )
 
   let failed = false
-  const run = (label, mode, specifier, body = '') => {
+  const run = (label, mode, specifier, body = '', expectedError = '') => {
     const load =
       mode === 'import'
         ? `const m = await import(${JSON.stringify(specifier)})`
@@ -71,8 +91,17 @@ try {
         : ['-e', `${load}\n${body}`]
     try {
       execFileSync(process.execPath, args, { cwd: workDir, stdio: 'pipe' })
-      console.log(`ok   ${mode} ${label}`)
+      if (expectedError) {
+        failed = true
+        console.error(`FAIL ${mode} ${label}: loaded without ${expectedError}`)
+      } else {
+        console.log(`ok   ${mode} ${label}`)
+      }
     } catch (error) {
+      if (expectedError && error.stderr?.toString().includes(expectedError)) {
+        console.log(`ok   ${mode} ${label}`)
+        return
+      }
       failed = true
       const stderr = error.stderr
         ?.toString()
@@ -84,6 +113,18 @@ try {
 
   for (const specifier of specifiers) {
     for (const mode of ['import', 'require']) run(specifier, mode, specifier)
+  }
+  // Internal modules blocked with null must not be loadable
+  for (const specifier of blockedSpecifiers) {
+    for (const mode of ['import', 'require']) {
+      run(
+        `${specifier} is not exported`,
+        mode,
+        specifier,
+        '',
+        'ERR_PACKAGE_PATH_NOT_EXPORTED'
+      )
+    }
   }
   for (const [label, body] of CALL_CHECKS) {
     for (const mode of ['import', 'require']) {
