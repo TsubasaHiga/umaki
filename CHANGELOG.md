@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.17.0 (2026-11-28)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### ⚡ Performance
+* perf: ⚡️ 関数ごとのサブパスの入口を exports に追加する (#252) by @TsubasaHiga in https://github.com/TsubasaHiga/umaki/pull/253
+### 📦 Dependencies
+* ci: bump pnpm/action-setup from 6.1.0 to 6.1.1 in the github-actions group by @dependabot[bot] in https://github.com/TsubasaHiga/umaki/pull/248
+* deps: bump isomorphic-dompurify from 4.6.0 to 4.7.0 in the production-dependencies group by @dependabot[bot] in https://github.com/TsubasaHiga/umaki/pull/250
+* chore: bump the development-dependencies group across 1 directory with 6 updates by @dependabot[bot] in https://github.com/TsubasaHiga/umaki/pull/251
+### 🔧 Maintenance
+* chore: 🔧 biome.json の $schema を Biome 2.6.7 に合わせる (#254) by @TsubasaHiga in https://github.com/TsubasaHiga/umaki/pull/255
+
+
+**Full Changelog**: https://github.com/TsubasaHiga/umaki/compare/v0.16.1...v0.17.0
+
 ## 0.16.1 (2026-10-25)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
